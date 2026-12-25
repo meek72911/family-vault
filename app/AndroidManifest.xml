@@ -1,11 +1,11 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.family.vault.bloodpilot" android:versionCode="6" android:versionName="0.5-blood-backup-verification">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="local.family.vault.bloodnext" android:versionCode="1" android:versionName="0.5-preview-next">
  <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35"/>
  <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
- <application android:label="Family Vault Blood Pilot" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/backup" android:usesCleartextTraffic="false">
+ <application android:label="Family Vault Next (Preview)" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:allowBackup="false" android:fullBackupContent="false" android:dataExtractionRules="@xml/backup" android:usesCleartextTraffic="false">
   <activity android:name="local.family.vault.Main" android:exported="true" android:excludeFromRecents="true" android:taskAffinity="" android:configChanges="orientation|screenSize|keyboardHidden">
    <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
    <intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="application/pdf"/><data android:mimeType="image/*"/></intent-filter>
   </activity>
-  <provider android:name="local.family.vault.Outlet" android:authorities="local.family.vault.bloodpilot.out" android:exported="false" android:grantUriPermissions="true"/>
+  <provider android:name="local.family.vault.Outlet" android:authorities="local.family.vault.bloodnext.out" android:exported="false" android:grantUriPermissions="true"/>
  </application>
 </manifest>

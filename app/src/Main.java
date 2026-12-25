@@ -304,7 +304,7 @@ public final class Main extends Activity {
     static boolean validUri(Uri uri){
         if(uri==null||!"content".equals(uri.getScheme())||uri.getAuthority()==null)return false;
         String authority=uri.getAuthority();
-        return !authority.contains("@")&&!authority.equals("local.family.vault.bloodpilot.out")&&!authority.equals("local.family.vault.out");
+        return !authority.contains("@")&&!authority.equals("local.family.vault.bloodpilot.out")&&!authority.equals("local.family.vault.out")&&!authority.equals("local.family.vault.bloodnext.out");
     }
     static Uri singleUri(Intent intent){
         Uri stream=(Uri)intent.getParcelableExtra(Intent.EXTRA_STREAM);

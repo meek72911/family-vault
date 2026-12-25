@@ -22,7 +22,7 @@ public final class Outlet extends ContentProvider {
     private synchronized Uri prepare(byte[] bytes,String mime,String name) {
         revoke();
         data=bytes; type=mime; label=name;
-        Uri uri=Uri.parse("content://local.family.vault.bloodpilot.out/"+UUID.randomUUID());
+        Uri uri=Uri.parse("content://"+getContext().getPackageName()+".out/"+UUID.randomUUID());
         until=SystemClock.elapsedRealtime()+120000;
         ticket=uri;
         new Handler(Looper.getMainLooper()).postDelayed(()->{ if(uri.equals(ticket)) revoke(); },120000);
