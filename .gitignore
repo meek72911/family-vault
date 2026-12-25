@@ -1,0 +1,16 @@
+# Local and generated artifacts
+.signing/
+*.p12
+*.jks
+*.keystore
+*.pass
+*.apk
+*.so
+*.dex
+*.class
+*.log
+*.fvb
+host/
+android/
+.blood/
+__pycache__/

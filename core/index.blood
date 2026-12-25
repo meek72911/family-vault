@@ -1,0 +1,115 @@
+namespace vault_index
+
+// Fixed records contain only opaque file identifiers (not names or contents).
+// The leading byte is length; 105 ASCII bytes follow. Zero is malformed.
+pub const STRIDE: u64 = 106
+
+fn digit(b: u8) -> bool {
+    b >= 48 && b <= 57
+}
+
+fn hex(b: u8) -> bool {
+    digit(b) || (b >= 97 && b <= 102)
+}
+
+fn uuid_at(row: [u8], at: u64) -> bool {
+    if at > row.len() || row.len() - at < 36 { return false }
+    for i in 0..36 {
+        let b = row[at + i]
+        if i == 8 || i == 13 || i == 18 || i == 23 {
+            if b != 45 { return false }
+        } else {
+            if !hex(b) { return false }
+        }
+    }
+    true
+}
+
+fn ascii_at(row: [u8], at: u64, word: str) -> bool {
+    if at > row.len() || word.len() > row.len() - at { return false }
+    for i in 0..word.len() {
+        if row[at + i] != word.byte(i) { return false }
+    }
+    true
+}
+
+pub fn is_person(row: [u8]) -> bool {
+    row.len() == 43 && uuid_at(row, 0) && ascii_at(row, 36, ".person")
+}
+
+pub fn matches_item(row: [u8], person: [u8]) -> bool {
+    if row.len() < 87 || row.len() > 105 || !is_person(person) { return false }
+    for j in 0..43 {
+        if row[j] != person[j] { return false }
+    }
+    if row[43] != 46 { return false }
+    let ts = row.len() - 86
+    for i in 44..44 + ts {
+        if !digit(row[i]) { return false }
+    }
+    row[44 + ts] == 46 && uuid_at(row, 45 + ts) && ascii_at(row, 81 + ts, ".item")
+}
+
+// Entire batched filtering operation performed natively by Blood.
+// Caller owns input/output buffers. Nothing is persisted or returned by reference.
+@export("vault_filter")
+pub fn filter(rows: [u8], person: [u8], mut selected: [u8]) -> i32 {
+    if rows.len() % STRIDE != 0 || rows.len() / STRIDE != selected.len() || selected.len() > 100000 {
+        return -1
+    }
+    if !person.is_empty() && !is_person(person) { return -1 }
+    let count: i32 = 0
+    for n in 0..selected.len() {
+        let at = n * STRIDE
+        let len = rows[at].to_u64()
+        selected[n] = 0
+        if len > 0 && len <= 105 {
+            let row = rows[at + 1..at + 1 + len]
+            let ok = if person.is_empty() { is_person(row) } else { matches_item(row, person) }
+            if ok {
+                selected[n] = 1
+                count += 1
+            }
+        }
+    }
+    count
+}
+
+test "strict person ids" {
+    let good = std.bytes.of_str("01234567-89ab-cdef-0123-456789abcdef.person")
+    let upper = std.bytes.of_str("01234567-89AB-cdef-0123-456789abcdef.person")
+    let short_id = std.bytes.of_str("01234567-89ab-cdef-0123-456789abcde.person")
+    assert is_person(good)
+    assert !is_person(upper)
+    assert !is_person(short_id)
+}
+
+test "strict item ids and one through nineteen timestamp digits" {
+    let p = std.bytes.of_str("01234567-89ab-cdef-0123-456789abcdef.person")
+    let other = std.bytes.of_str("11234567-89ab-cdef-0123-456789abcdef.person")
+    let min = std.bytes.of_str("01234567-89ab-cdef-0123-456789abcdef.person.0.01234567-89ab-cdef-0123-456789abcdef.item")
+    let max = std.bytes.of_str("01234567-89ab-cdef-0123-456789abcdef.person.1234567890123456789.01234567-89ab-cdef-0123-456789abcdef.item")
+    let invalid = std.bytes.of_str("01234567-89ab-cdef-0123-456789abcdef.person.12345678901234567890.01234567-89ab-cdef-0123-456789abcdef.item")
+    assert matches_item(min, p)
+    assert matches_item(max, p)
+    assert !matches_item(min, other)
+    assert !matches_item(invalid, p)
+}
+
+test "empty and malformed packed arrays" {
+    let out: Vec<u8> = []
+    assert filter([], [], mut out) == 0
+    assert filter([1], [], mut out) == -1
+}
+
+test "packed batch returns a selection mask" {
+    let input = std.bytes.of_str("01234567-89ab-cdef-0123-456789abcdef.person")
+    let rows: Vec<u8> = []
+    for i in 0..212 { rows.push(0) }
+    rows[0] = input.len().to_u8()
+    for i in 0..input.len() { rows[i+1] = input[i] }
+    rows[106] = 255
+    let out: Vec<u8> = [0, 0]
+    assert filter(rows, [], mut out) == 1
+    assert out[0] == 1 && out[1] == 0
+}

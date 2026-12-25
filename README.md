@@ -1,2 +1,11 @@
-# family-vault
-Experimental Blood-native index and Android encrypted document vault (source only).
+# Family Vault Blood 0.5 (experimental)
+Offline Android family-document organizer and encrypted backup prototype. Java Android host and Blood-native opaque ID/index filter. The app uses platform AES-GCM/AndroidKeyStore; no cloud login or Internet permission. Only user-selected Android document-provider I/O; portable backups need a recovery passphrase. No actual user data is included.
+
+Current candidate: encrypted provider exports require bounded exact hash/length readback after closing the writer, failed verification can retry under the same session, authenticated empty-vault-only restore and original data preservation. Preview bounds, safe errors and cancellation enforced. The archive format and authentication/key handling retain earlier compatibility.
+
+## Build / verification
+JDK21 or compatible Java compiler, Python 3, Blood 0.0.19 (#5e13f0cd), SDK35/build-tools35 and NDK r27c. Run `bash run-host-checks.sh` for synthetic portable tests; build unchanged Blood core via `bash build-core.sh` with appropriate NDK/Blood environment, then `ANDROID_HOME=... bash app/build.sh`. Default is unsigned compile proof only; no replacement signer generated. To build a signed update, provide your original signing material and individually confirmed expected certificate SHA-256 outside this tree. Do not reinstall/clear data to test recovery.
+
+Latest private candidate passed 681 inherited +45 new Java host tests, 31+12 source-layout/routing assertions, pure Blood index VM 4/4, type check/lint, SDK35 AAPT2/D8 and aligned unsigned ARM64 build. Host synthetic restored two-page PDF rendered identically in Poppler and sample image bytes matched. Native host test refused absent Clang; actual Android SAF, PdfRenderer, Keystore, biometric, device startup and cloud persistence still unverified. No production or security audit claims. Bundled test samples are synthetic only.
+
+This public source snapshot excludes APKs, shared libraries, signers, local credentials/configs, user data and history. App project code is MIT licensed (LICENSE); original Blood dependency/source attribution notice is retained in LICENSE-BLOOD.txt. Independently reviewed source only; do not treat this prototype as a production-ready or fully audited document vault.

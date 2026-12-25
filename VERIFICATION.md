@@ -1,0 +1,2 @@
+# Verification boundaries
+This source-only snapshot retains the exact app source from the privately compiled candidate, except the build wrapper does not embed a signing-certificate digest. The earlier unsigned build is proof of compilation, not an installable update. The current source runner exercises portable JDK crypto and mock provider streams with generated dummy data; no provider account, Android device, user vault or keys were accessed. The source-routing assertions are not Android runtime.

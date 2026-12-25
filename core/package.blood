@@ -1,0 +1,4 @@
+Package {
+    name: "vault_index"
+    ffi: Ffi { symbols: ["vault_filter"] }
+}
